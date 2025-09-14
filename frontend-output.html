@@ -1,0 +1,772 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>🚁 Dual-Drone Ground Control Station</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+        
+        body {
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            background-color: #f5f5f5;
+            color: #333;
+            line-height: 1.6;
+        }
+        
+        .container {
+            max-width: 1200px;
+            margin: 0 auto;
+            padding: 20px;
+        }
+        
+        .header {
+            background: linear-gradient(135deg, #2196F3, #4CAF50);
+            color: white;
+            padding: 20px;
+            border-radius: 10px;
+            margin-bottom: 20px;
+            box-shadow: 0 4px 6px rgba(0,0,0,0.1);
+        }
+        
+        .header h1 {
+            font-size: 2.5em;
+            margin-bottom: 10px;
+        }
+        
+        .status-bar {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            background: white;
+            padding: 15px;
+            border-radius: 8px;
+            margin-bottom: 20px;
+            box-shadow: 0 2px 4px rgba(0,0,0,0.1);
+        }
+        
+        .status-indicator {
+            display: flex;
+            align-items: center;
+            gap: 10px;
+        }
+        
+        .status-dot {
+            width: 12px;
+            height: 12px;
+            border-radius: 50%;
+            background-color: #4CAF50;
+            animation: pulse 2s infinite;
+        }
+        
+        @keyframes pulse {
+            0% { opacity: 1; }
+            50% { opacity: 0.5; }
+            100% { opacity: 1; }
+        }
+        
+        .system-status {
+            background: white;
+            padding: 20px;
+            border-radius: 8px;
+            margin-bottom: 20px;
+            box-shadow: 0 2px 4px rgba(0,0,0,0.1);
+        }
+        
+        .system-status h2 {
+            color: #2196F3;
+            margin-bottom: 15px;
+            font-size: 1.5em;
+        }
+        
+        .status-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+            gap: 15px;
+        }
+        
+        .status-item {
+            background: #f8f9fa;
+            padding: 15px;
+            border-radius: 6px;
+            border-left: 4px solid #2196F3;
+        }
+        
+        .status-item h3 {
+            color: #333;
+            margin-bottom: 5px;
+            font-size: 0.9em;
+        }
+        
+        .status-item p {
+            color: #666;
+            font-size: 1.2em;
+            font-weight: bold;
+        }
+        
+        .drone-control {
+            background: white;
+            padding: 20px;
+            border-radius: 8px;
+            margin-bottom: 20px;
+            box-shadow: 0 2px 4px rgba(0,0,0,0.1);
+        }
+        
+        .drone-control h2 {
+            color: #2196F3;
+            margin-bottom: 20px;
+            font-size: 1.5em;
+        }
+        
+        .drone-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(350px, 1fr));
+            gap: 20px;
+        }
+        
+        .drone-card {
+            background: #f8f9fa;
+            border: 2px solid #e0e0e0;
+            border-radius: 10px;
+            padding: 20px;
+            transition: transform 0.3s ease, box-shadow 0.3s ease;
+        }
+        
+        .drone-card:hover {
+            transform: translateY(-5px);
+            box-shadow: 0 8px 16px rgba(0,0,0,0.1);
+        }
+        
+        .drone-header {
+            display: flex;
+            align-items: center;
+            margin-bottom: 15px;
+        }
+        
+        .drone-badge {
+            background: #4CAF50;
+            color: white;
+            padding: 5px 10px;
+            border-radius: 15px;
+            font-size: 0.8em;
+            font-weight: bold;
+            margin-right: 10px;
+        }
+        
+        .drone-name {
+            font-size: 1.2em;
+            font-weight: bold;
+            color: #333;
+        }
+        
+        .drone-stats {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 10px;
+            margin-bottom: 20px;
+        }
+        
+        .stat-item {
+            background: white;
+            padding: 10px;
+            border-radius: 6px;
+            text-align: center;
+        }
+        
+        .stat-label {
+            font-size: 0.8em;
+            color: #666;
+            margin-bottom: 5px;
+        }
+        
+        .stat-value {
+            font-size: 1.1em;
+            font-weight: bold;
+            color: #333;
+        }
+        
+        .control-buttons {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 10px;
+        }
+        
+        .btn {
+            padding: 12px;
+            border: none;
+            border-radius: 6px;
+            font-size: 0.9em;
+            font-weight: bold;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            text-align: center;
+        }
+        
+        .btn:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 4px 8px rgba(0,0,0,0.2);
+        }
+        
+        .btn-success {
+            background: #4CAF50;
+            color: white;
+        }
+        
+        .btn-warning {
+            background: #FF9800;
+            color: white;
+        }
+        
+        .btn-info {
+            background: #2196F3;
+            color: white;
+        }
+        
+        .btn-danger {
+            background: #f44336;
+            color: white;
+        }
+        
+        .detections {
+            background: white;
+            padding: 20px;
+            border-radius: 8px;
+            box-shadow: 0 2px 4px rgba(0,0,0,0.1);
+        }
+        
+        .detections h2 {
+            color: #2196F3;
+            margin-bottom: 20px;
+            font-size: 1.5em;
+        }
+        
+        .detection-card {
+            background: #f8f9fa;
+            border: 1px solid #e0e0e0;
+            border-radius: 8px;
+            padding: 15px;
+            margin-bottom: 15px;
+        }
+        
+        .detection-header {
+            display: flex;
+            align-items: center;
+            margin-bottom: 10px;
+        }
+        
+        .confidence-badge {
+            background: #4CAF50;
+            color: white;
+            padding: 3px 8px;
+            border-radius: 12px;
+            font-size: 0.8em;
+            font-weight: bold;
+            margin-right: 10px;
+        }
+        
+        .detection-title {
+            font-weight: bold;
+            color: #333;
+        }
+        
+        .detection-details {
+            color: #666;
+            font-size: 0.9em;
+        }
+        
+        .detection-details p {
+            margin-bottom: 5px;
+        }
+        
+        .timestamp {
+            color: #999;
+            font-size: 0.8em;
+            text-align: right;
+            margin-top: 10px;
+        }
+        
+        .video-feeds {
+            background: white;
+            padding: 20px;
+            border-radius: 8px;
+            margin-bottom: 20px;
+            box-shadow: 0 2px 4px rgba(0,0,0,0.1);
+        }
+        
+        .video-feeds h2 {
+            color: #2196F3;
+            margin-bottom: 20px;
+            font-size: 1.5em;
+        }
+        
+        .video-card {
+            background: #f8f9fa;
+            border: 2px solid #e0e0e0;
+            border-radius: 10px;
+            padding: 20px;
+            transition: transform 0.3s ease, box-shadow 0.3s ease;
+        }
+        
+        .video-card:hover {
+            transform: translateY(-5px);
+            box-shadow: 0 8px 16px rgba(0,0,0,0.1);
+        }
+        
+        .video-header {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            margin-bottom: 15px;
+            flex-wrap: wrap;
+            gap: 10px;
+        }
+        
+        .video-controls {
+            display: flex;
+            gap: 10px;
+        }
+        
+        .video-display {
+            width: 100%;
+            height: 300px;
+            background: #000;
+            border-radius: 8px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            position: relative;
+            overflow: hidden;
+            margin-bottom: 15px;
+        }
+        
+        .no-video {
+            text-align: center;
+            color: white;
+        }
+        
+        .no-video-icon {
+            font-size: 3em;
+            margin-bottom: 15px;
+        }
+        
+        .no-video h3 {
+            margin-bottom: 10px;
+            color: #fff;
+        }
+        
+        .no-video p {
+            color: #ccc;
+            margin-bottom: 5px;
+        }
+        
+        .video-controls-bottom {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+        }
+        
+        .video-buttons {
+            display: flex;
+            gap: 10px;
+        }
+        
+        .btn-outline {
+            background: transparent;
+            border: 1px solid #2196F3;
+            color: #2196F3;
+        }
+        
+        .btn-outline:disabled {
+            background: #f5f5f5;
+            border-color: #ccc;
+            color: #999;
+            cursor: not-allowed;
+        }
+        
+        .stream-status {
+            font-size: 0.9em;
+            color: #666;
+            font-weight: bold;
+        }
+        
+        .recording-indicator {
+            position: absolute;
+            top: 10px;
+            right: 10px;
+            background: red;
+            color: white;
+            padding: 5px 10px;
+            border-radius: 15px;
+            font-size: 0.8em;
+            font-weight: bold;
+            animation: pulse 1s infinite;
+        }
+        
+        .live-indicator {
+            position: fixed;
+            top: 20px;
+            right: 20px;
+            background: #4CAF50;
+            color: white;
+            padding: 10px 15px;
+            border-radius: 20px;
+            font-size: 0.9em;
+            font-weight: bold;
+            box-shadow: 0 4px 8px rgba(0,0,0,0.2);
+            z-index: 1000;
+        }
+        
+        .live-dot {
+            display: inline-block;
+            width: 8px;
+            height: 8px;
+            background: white;
+            border-radius: 50%;
+            margin-right: 8px;
+            animation: pulse 1s infinite;
+        }
+        
+        @media (max-width: 768px) {
+            .container {
+                padding: 10px;
+            }
+            
+            .header h1 {
+                font-size: 2em;
+            }
+            
+            .drone-grid {
+                grid-template-columns: 1fr;
+            }
+            
+            .status-grid {
+                grid-template-columns: 1fr;
+            }
+        }
+    </style>
+</head>
+<body>
+    <div class="live-indicator">
+        <span class="live-dot"></span>
+        LIVE
+    </div>
+    
+    <div class="container">
+        <div class="header">
+            <h1>🚁 Dual-Drone Ground Control Station</h1>
+            <p>Real-time monitoring and control system for autonomous drone operations</p>
+        </div>
+        
+        <div class="status-bar">
+            <div class="status-indicator">
+                <div class="status-dot"></div>
+                <span>Server: CONNECTED</span>
+            </div>
+            <div id="current-time"></div>
+        </div>
+        
+        <div class="system-status">
+            <h2>📊 System Status</h2>
+            <div class="status-grid">
+                <div class="status-item">
+                    <h3>Connected Clients</h3>
+                    <p id="connected-clients">1</p>
+                </div>
+                <div class="status-item">
+                    <h3>Memory Usage</h3>
+                    <p id="memory-usage">120MB / 200MB</p>
+                </div>
+                <div class="status-item">
+                    <h3>System Uptime</h3>
+                    <p id="uptime">1h 0m</p>
+                </div>
+                <div class="status-item">
+                    <h3>Active Detections</h3>
+                    <p id="detection-count">1</p>
+                </div>
+            </div>
+        </div>
+        
+        <div class="video-feeds">
+            <h2>📹 Live Video Feeds</h2>
+            <div class="drone-grid">
+                <div class="video-card">
+                    <div class="video-header">
+                        <div class="drone-badge">SURVEILLANCE</div>
+                        <div class="drone-name">Surveillance Drone Video Feed</div>
+                        <div class="video-controls">
+                            <button class="btn btn-info" onclick="connectVideo('surveillance')">🔗 Connect</button>
+                            <button class="btn btn-danger" onclick="toggleRecording('surveillance')">🔴 Record</button>
+                        </div>
+                    </div>
+                    <div class="video-display" id="surveillance-video">
+                        <div class="no-video">
+                            <div class="no-video-icon">📺</div>
+                            <h3>📹 No Video Source Connected</h3>
+                            <p>Surveillance Drone video feed is currently offline</p>
+                            <p>Connect to drone's camera feed<br>RTSP/WebRTC stream will appear here</p>
+                        </div>
+                    </div>
+                    <div class="video-controls-bottom">
+                        <div class="video-buttons">
+                            <button class="btn btn-outline" disabled>⏸️ Pause</button>
+                            <button class="btn btn-outline" disabled>🔄 Refresh</button>
+                            <button class="btn btn-outline" disabled>📸 Snapshot</button>
+                        </div>
+                        <span class="stream-status">Stream Offline</span>
+                    </div>
+                </div>
+                
+                <div class="video-card">
+                    <div class="video-header">
+                        <div class="drone-badge">OPERATIONAL</div>
+                        <div class="drone-name">Operational Drone Video Feed</div>
+                        <div class="video-controls">
+                            <button class="btn btn-info" onclick="connectVideo('operational')">🔗 Connect</button>
+                            <button class="btn btn-danger" onclick="toggleRecording('operational')">🔴 Record</button>
+                        </div>
+                    </div>
+                    <div class="video-display" id="operational-video">
+                        <div class="no-video">
+                            <div class="no-video-icon">📺</div>
+                            <h3>📹 No Video Source Connected</h3>
+                            <p>Operational Drone video feed is currently offline</p>
+                            <p>Connect to drone's camera feed<br>RTSP/WebRTC stream will appear here</p>
+                        </div>
+                    </div>
+                    <div class="video-controls-bottom">
+                        <div class="video-buttons">
+                            <button class="btn btn-outline" disabled>⏸️ Pause</button>
+                            <button class="btn btn-outline" disabled>🔄 Refresh</button>
+                            <button class="btn btn-outline" disabled>📸 Snapshot</button>
+                        </div>
+                        <span class="stream-status">Stream Offline</span>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <div class="drone-control">
+            <h2>🎮 Drone Control</h2>
+            <div class="drone-grid">
+                <div class="drone-card">
+                    <div class="drone-header">
+                        <div class="drone-badge">SURVEILLANCE</div>
+                        <div class="drone-name">Surveillance Drone</div>
+                    </div>
+                    <div class="drone-stats">
+                        <div class="stat-item">
+                            <div class="stat-label">Battery</div>
+                            <div class="stat-value" id="surveillance-battery">85%</div>
+                        </div>
+                        <div class="stat-item">
+                            <div class="stat-label">Altitude</div>
+                            <div class="stat-value" id="surveillance-altitude">100m</div>
+                        </div>
+                        <div class="stat-item">
+                            <div class="stat-label">Speed</div>
+                            <div class="stat-value" id="surveillance-speed">12.5 m/s</div>
+                        </div>
+                        <div class="stat-item">
+                            <div class="stat-label">Heading</div>
+                            <div class="stat-value" id="surveillance-heading">180°</div>
+                        </div>
+                    </div>
+                    <div class="control-buttons">
+                        <button class="btn btn-success" onclick="sendCommand('surveillance', 'takeoff')">
+                            🚁 Takeoff
+                        </button>
+                        <button class="btn btn-warning" onclick="sendCommand('surveillance', 'land')">
+                            🛬 Land
+                        </button>
+                        <button class="btn btn-info" onclick="sendCommand('surveillance', 'return_home')">
+                            🏠 RTH
+                        </button>
+                        <button class="btn btn-danger" onclick="sendCommand('surveillance', 'emergency_stop')">
+                            🚨 Emergency
+                        </button>
+                    </div>
+                </div>
+                
+                <div class="drone-card">
+                    <div class="drone-header">
+                        <div class="drone-badge">OPERATIONAL</div>
+                        <div class="drone-name">Operational Drone</div>
+                    </div>
+                    <div class="drone-stats">
+                        <div class="stat-item">
+                            <div class="stat-label">Battery</div>
+                            <div class="stat-value" id="operational-battery">78%</div>
+                        </div>
+                        <div class="stat-item">
+                            <div class="stat-label">Altitude</div>
+                            <div class="stat-value" id="operational-altitude">95m</div>
+                        </div>
+                        <div class="stat-item">
+                            <div class="stat-label">Speed</div>
+                            <div class="stat-value" id="operational-speed">10.2 m/s</div>
+                        </div>
+                        <div class="stat-item">
+                            <div class="stat-label">Heading</div>
+                            <div class="stat-value" id="operational-heading">270°</div>
+                        </div>
+                    </div>
+                    <div class="control-buttons">
+                        <button class="btn btn-success" onclick="sendCommand('operational', 'takeoff')">
+                            🚁 Takeoff
+                        </button>
+                        <button class="btn btn-warning" onclick="sendCommand('operational', 'land')">
+                            🛬 Land
+                        </button>
+                        <button class="btn btn-info" onclick="sendCommand('operational', 'return_home')">
+                            🏠 RTH
+                        </button>
+                        <button class="btn btn-danger" onclick="sendCommand('operational', 'emergency_stop')">
+                            🚨 Emergency
+                        </button>
+                    </div>
+                </div>
+            </div>
+        </div>
+        
+        <div class="detections">
+            <h2>🎯 Recent Detections</h2>
+            <div class="detection-card">
+                <div class="detection-header">
+                    <div class="confidence-badge">92%</div>
+                    <div class="detection-title">Human Detection by surveillance</div>
+                </div>
+                <div class="detection-details">
+                    <p><strong>Location:</strong> 28.614100, 77.209200</p>
+                    <p><strong>Type:</strong> Human</p>
+                    <p><strong>Status:</strong> Unverified</p>
+                </div>
+                <div class="timestamp" id="detection-time"></div>
+            </div>
+        </div>
+    </div>
+    
+    <script>
+        // Update current time
+        function updateTime() {
+            const now = new Date();
+            document.getElementById('current-time').textContent = now.toLocaleTimeString();
+        }
+        
+        // Update detection time
+        function updateDetectionTime() {
+            const detectionTime = new Date(Date.now() - 300000); // 5 minutes ago
+            document.getElementById('detection-time').textContent = detectionTime.toLocaleString();
+        }
+        
+        // Simulate real-time battery updates
+        function updateBattery() {
+            const surveillanceBattery = document.getElementById('surveillance-battery');
+            const operationalBattery = document.getElementById('operational-battery');
+            
+            let surveillanceLevel = 85;
+            let operationalLevel = 78;
+            
+            setInterval(() => {
+                surveillanceLevel = Math.max(20, surveillanceLevel - Math.random() * 0.1);
+                operationalLevel = Math.max(20, operationalLevel - Math.random() * 0.1);
+                
+                surveillanceBattery.textContent = surveillanceLevel.toFixed(0) + '%';
+                operationalBattery.textContent = operationalLevel.toFixed(0) + '%';
+            }, 5000);
+        }
+        
+        // Send command function
+        function sendCommand(droneId, command) {
+            console.log(`Sending command ${command} to ${droneId}`);
+            alert(`Command ${command} sent to ${droneId} drone!`);
+        }
+        
+        // Video stream state
+        const videoStreams = {
+            surveillance: { connected: false, recording: false },
+            operational: { connected: false, recording: false }
+        };
+        
+        // Connect video stream
+        function connectVideo(droneId) {
+            videoStreams[droneId].connected = true;
+            const videoDisplay = document.getElementById(`${droneId}-video`);
+            videoDisplay.innerHTML = `
+                <div style="text-align: center; color: white;">
+                    <h3 style="margin-bottom: 10px;">📹 Live Video Stream</h3>
+                    <p style="margin-bottom: 15px;">${droneId.charAt(0).toUpperCase() + droneId.slice(1)} Drone - 100m altitude</p>
+                    <div style="width: 100%; height: 200px; background: #333; border-radius: 8px; display: flex; align-items: center; justify-content: center; border: 2px dashed #666;">
+                        <p style="color: #ccc;">Video stream placeholder<br/>(Real RTSP/WebRTC stream will appear here)</p>
+                    </div>
+                </div>
+            `;
+            
+            // Update controls
+            const connectBtn = videoDisplay.parentElement.querySelector('.video-controls button:first-child');
+            const recordBtn = videoDisplay.parentElement.querySelector('.video-controls button:last-child');
+            const statusSpan = videoDisplay.parentElement.querySelector('.stream-status');
+            
+            connectBtn.disabled = true;
+            connectBtn.textContent = '✅ Connected';
+            recordBtn.disabled = false;
+            statusSpan.textContent = 'Stream Active';
+            
+            // Enable video control buttons
+            const videoButtons = videoDisplay.parentElement.querySelectorAll('.video-buttons button');
+            videoButtons.forEach(btn => btn.disabled = false);
+            
+            console.log(`Video stream connected for ${droneId}`);
+        }
+        
+        // Toggle recording
+        function toggleRecording(droneId) {
+            if (!videoStreams[droneId].connected) return;
+            
+            videoStreams[droneId].recording = !videoStreams[droneId].recording;
+            const videoDisplay = document.getElementById(`${droneId}-video`);
+            const recordBtn = videoDisplay.parentElement.querySelector('.video-controls button:last-child');
+            
+            if (videoStreams[droneId].recording) {
+                recordBtn.textContent = '⏹️ Stop Recording';
+                recordBtn.style.backgroundColor = '#f44336';
+                recordBtn.style.color = 'white';
+                
+                // Add recording indicator
+                if (!videoDisplay.querySelector('.recording-indicator')) {
+                    const recIndicator = document.createElement('div');
+                    recIndicator.className = 'recording-indicator';
+                    recIndicator.textContent = '🔴 REC';
+                    videoDisplay.appendChild(recIndicator);
+                }
+                
+                console.log(`Recording started for ${droneId}`);
+            } else {
+                recordBtn.textContent = '🔴 Record';
+                recordBtn.style.backgroundColor = '';
+                recordBtn.style.color = '';
+                
+                // Remove recording indicator
+                const recIndicator = videoDisplay.querySelector('.recording-indicator');
+                if (recIndicator) {
+                    recIndicator.remove();
+                }
+                
+                console.log(`Recording stopped for ${droneId}`);
+            }
+        }
+        
+        // Initialize
+        updateTime();
+        updateDetectionTime();
+        updateBattery();
+        
+        // Update time every second
+        setInterval(updateTime, 1000);
+    </script>
+</body>
+</html>

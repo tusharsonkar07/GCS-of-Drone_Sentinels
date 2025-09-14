@@ -1,0 +1,54 @@
+{
+  "name": "dd-gcs-system",
+  "version": "1.0.0",
+  "description": "Dual-Drone Ground Control Station - Complete MERN Stack System",
+  "main": "backend/server.js",
+  "scripts": {
+    "dev": "concurrently \"npm run dev:backend\" \"npm run dev:frontend\"",
+    "dev:backend": "cd backend && npm run dev",
+    "dev:frontend": "cd frontend && npm start",
+    "build": "cd frontend && npm run build",
+    "start": "cd backend && npm start",
+    "install:all": "npm install && cd backend && npm install && cd ../frontend && npm install",
+    "test": "npm run test:backend && npm run test:frontend",
+    "test:backend": "cd backend && npm test",
+    "test:frontend": "cd frontend && npm test",
+    "docker:build": "docker build -t dd-gcs .",
+    "docker:run": "docker run -p 5000:5000 --env-file backend/.env dd-gcs",
+    "docker:dev": "docker-compose -f docker-compose.dev.yml up --build",
+    "docker:prod": "docker-compose -f docker-compose.prod.yml up --build -d"
+  },
+  "keywords": [
+    "drone",
+    "gcs",
+    "ground-control-station",
+    "mavlink",
+    "telemetry",
+    "video-streaming",
+    "react",
+    "nodejs",
+    "mongodb",
+    "socketio"
+  ],
+  "author": "DD-GCS Team",
+  "license": "MIT",
+  "devDependencies": {
+    "concurrently": "^8.2.2"
+  },
+  "engines": {
+    "node": ">=18.0.0",
+    "npm": ">=8.0.0"
+  },
+  "repository": {
+    "type": "git",
+    "url": "https://github.com/tusharsonkar07/dd-gcs-system.git"
+  },
+  "bugs": {
+    "url": "https://github.com/tusharsonkar07/dd-gcs-system/issues"
+  },
+  "homepage": "https://github.com/tusharsonkar07/dd-gcs-system#readme",
+  "dependencies": {
+    "cors": "^2.8.5",
+    "express": "^5.1.0"
+  }
+}
